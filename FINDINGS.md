@@ -1,6 +1,6 @@
 # Margin Clock: exact local freshness-window findings
 
-Status: complete local mathematical diagnostic, independently checked and repeated. Interactive review desk implemented and locally checked; hosted publication is still pending. No author-confirmed correction or refutation of the main paper result is claimed.
+Status: complete local mathematical diagnostic, independently checked and repeated. Interactive review desk implemented, locally checked and published. Scientific findings below are unchanged; publication and native-check limits are recorded separately. No author-confirmed correction or refutation of the main paper result is claimed.
 
 ## Narrow finding
 

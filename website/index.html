@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="An exact, finite-domain review of how a cached statistical-query answer can expire under target drift. A local diagnostic related to Evolution with Drifting Targets."
+    />
+    <title>Margin Clock — when a cached answer expires</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#desk">Skip to the review desk</a>
+    <header>
+      <a class="wordmark" href="#"
+        >M<span aria-hidden="true">◷</span> / Margin Clock</a
+      >
+      <nav aria-label="Primary">
+        <a href="#desk">Review desk</a><a href="#study">The study</a
+        ><a href="https://github.com/Harsh23Kashyap/margin-clock"
+          >Code & evidence ↗</a
+        ><button id="appearance" aria-label="Switch to dark appearance">
+          ◐
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <p class="eyebrow">QUERY REUSE / TARGET DRIFT</p>
+        <h1>A small change.<br />A stale answer.</h1>
+        <div class="intro-side">
+          <p>
+            When a target changes, how long can you keep a statistical-query
+            answer?
+          </p>
+          <p class="lede">
+            An exact eight-point example tests the freshness window in Lemma 10
+            of <em>Evolution with Drifting Targets</em>. The printed window can
+            admit an answer that is no longer valid. A half-margin bound asks
+            for a refresh sooner.
+          </p>
+          <a class="text-link" href="#desk"
+            >Inspect the constructed example
+            <span aria-hidden="true">↓</span></a
+          >
+        </div>
+      </section>
+      <section id="desk" tabindex="-1" aria-labelledby="desk-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / THE REVIEW DESK</p>
+            <h2 id="desk-title">See exactly what changed.</h2>
+          </div>
+          <button id="reset">Reset to the witness ↺</button>
+        </div>
+        <p class="scope">
+          Constructed illustration, chosen from the proof before execution.
+          Possible oracle answers, not observed model responses. All controls
+          stay inside the registered finite suite.
+        </p>
+        <div id="loading" role="status">Loading checked truth tables…</div>
+        <div id="failure" hidden role="alert">
+          The evidence file could not be loaded. The desk and export are
+          unavailable. <button id="retry">Retry loading evidence</button>
+        </div>
+        <div id="loaded" hidden>
+          <div class="controls">
+            <label>Target path<select id="case"></select></label>
+            <fieldset>
+              <legend>Old → current round</legend>
+              <div id="pairs" class="segmented"></div>
+            </fieldset>
+            <label>Threshold θ<select id="theta"></select></label>
+            <fieldset>
+              <legend>Tolerance τ</legend>
+              <div id="tolerances" class="segmented"></div>
+            </fieldset>
+          </div>
+          <div class="instrument">
+            <div class="ruler-head">
+              <h3>Correlation clock</h3>
+              <p>
+                One flip changes 1/8 of the labels.<br />Its ±1 contribution
+                changes by 2/8.
+              </p>
+            </div>
+            <div id="rulers"></div>
+            <div class="decisions" id="decisions"></div>
+            <p id="explanation" class="explanation" aria-live="polite"></p>
+          </div>
+          <div class="table-panel">
+            <div class="table-heading">
+              <div>
+                <h3>Eight points. Every contribution visible.</h3>
+                <p>
+                  Toggle a query sign to inspect any of the 256 Boolean queries.
+                  Each point has weight 1/8.
+                </p>
+              </div>
+              <div class="motion">
+                <button id="next">Next round</button
+                ><button id="play">Replay path</button
+                ><button id="stop" disabled>Stop</button
+                ><span id="replay-state" role="status">Static view</span>
+              </div>
+            </div>
+            <div id="truth"></div>
+            <p id="query-label" class="small"></p>
+          </div>
+          <div class="review">
+            <div>
+              <p class="eyebrow">YOUR REVIEW</p>
+              <h3>Keep a source-bound memo.</h3>
+              <p>
+                Export the selected truth table, allowed answers, window
+                decisions and a personal note. Notes stay in this browser.
+              </p>
+            </div>
+            <div>
+              <button id="edit">Write a note</button>
+              <div id="note-editor" hidden>
+                <label for="note">Personal review note</label
+                ><textarea id="note" rows="4" maxlength="4000"></textarea>
+                <div class="actions">
+                  <button id="save">Save note</button
+                  ><button id="cancel">Cancel</button>
+                </div>
+              </div>
+              <p id="note-preview">No saved note.</p>
+              <button id="export" class="primary">Export this review ↓</button>
+              <p id="note-status" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="study" aria-labelledby="study-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / WHAT THE STUDY SHOWS</p>
+            <h2 id="study-title">
+              A narrower window.<br />A different coverage.
+            </h2>
+          </div>
+        </div>
+        <p class="study-intro">
+          This is a local normalization diagnostic, not a refutation of the
+          paper’s main result. For ±1 targets, one disagreement changes a value
+          by two. The triangle bound is <strong>2 × age × Δ</strong>; reserving
+          half of τ gives <strong>age ≤ τ / (4Δ)</strong>.
+        </p>
+        <div id="aggregate"></div>
+        <p class="scope">
+          The 32 authored paths are not 32 independent validation datasets.
+          Exhaustive Boolean-query enumeration makes many counts equivalent
+          under sign changes and point permutations. A valid counterexample and
+          the normalization argument carry the local claim; the counts are an
+          audit ledger.
+        </p>
+        <details>
+          <summary>Read the exact argument and its limits</summary>
+          <div class="detail">
+            <h3>The factor of two</h3>
+            <p>
+              For |φ| ≤ 1 and targets in {−1,+1}, |E[φ fᵢ] − E[φ fⱼ]| ≤ 2 |i−j|
+              Δ. To keep half of the margin τ, require 2 |i−j| Δ ≤ τ/2. Thus age
+              ≤ τ/(4Δ).
+            </p>
+            <p>
+              The inspected Lemma 10 states τ/(2Δ). Appendix A.4 bounds a
+              target-value difference by a single disagreement probability;
+              Appendix A.3 explicitly retains the factor two. The default
+              example violates the local negative implication.
+            </p>
+            <p>
+              The broader construction uses its own conservative global
+              parameters. No full downstream theorem audit was performed. No
+              claim is made that the main evolvability result or algorithms
+              fail, and no author-confirmed correction is claimed.
+            </p>
+            <p>
+              A shorter window certifies fewer settings. Zero failures here is
+              not an equal-coverage accuracy improvement or a real-world safety
+              guarantee.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Inspect the protocol, reproduction and denominators</summary>
+          <div class="detail">
+            <p>
+              32 authored paths × 256 Boolean queries × four endpoint pairs ×
+              nine thresholds × two tolerances × two implication branches =
+              1,179,648 potential implications. Both positive and negative
+              branches, untriggered premises and uncertified ages are retained.
+              Each path uses the uniform eight-point distribution and one
+              distinct label flip per round.
+            </p>
+            <p>
+              The anticipated witness was recorded before execution. Prospective
+              freeze: <code>41ca265</code>. The collector uses exact rational
+              averages; an independent checker uses integer dot products and
+              cross-multiplied conditions. Both complete collections give
+              byte-identical scientific JSON. All 24,576 projected correlations
+              are independently joined to the source truth tables.
+            </p>
+            <div id="denominators"></div>
+            <p>
+              No sampled model judgments, live inference, biological experiment
+              or unrestricted-input certification. The alternate window is the
+              elementary normalization bound, not a new general learning
+              theorem.
+            </p>
+            <p>
+              <a
+                href="https://github.com/Harsh23Kashyap/margin-clock/blob/main/PROTOCOL.md"
+                >Frozen protocol ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/Harsh23Kashyap/margin-clock/blob/main/FINDINGS.md"
+                >Full findings ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/Harsh23Kashyap/margin-clock/tree/main/results"
+                >First and fresh evidence ↗</a
+              >
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Paper, versions and attribution</summary>
+          <div class="detail">
+            <p>
+              Varun Kanade, Leslie G. Valiant and Jennifer Wortman Vaughan,
+              <em>Evolution with Drifting Targets</em> (2010). The primary
+              author PDF’s 23 pages, references and all appendices were read.
+              This foundational paper was chosen for the diagnostic; it is not
+              presented as the authors’ latest work.
+            </p>
+            <p>
+              <a href="https://people.seas.harvard.edu/~valiant/COLT2010.pdf"
+                >Author PDF ↗</a
+              >
+              ·
+              <a
+                href="https://www.learningtheory.org/colt2010/papers/036kanade.pdf"
+                >Conference PDF ↗</a
+              >
+              · <a href="https://arxiv.org/abs/1005.3566">arXiv record ↗</a>
+            </p>
+            <p>
+              Targeted lemma/proof excerpts in the conference and arXiv copies
+              show the same local constants; those copies were not fully reread.
+              A targeted search returned no erratum, which does not establish
+              that none exists. No author endorsement, advising availability or
+              affiliation with the authors is implied.
+            </p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Harsh Kashyap / Margin Clock</span
+      ><a href="https://github.com/Harsh23Kashyap/margin-clock"
+        >Reproduce the study ↗</a
+      ><a href="#">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

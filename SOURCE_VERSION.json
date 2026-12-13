@@ -1,0 +1,17 @@
+{
+  "title": "Evolution with Drifting Targets",
+  "authors": [
+    "Varun Kanade",
+    "Leslie G. Valiant",
+    "Jennifer Wortman Vaughan"
+  ],
+  "primary_url": "https://people.seas.harvard.edu/~valiant/COLT2010.pdf",
+  "primary_pdf_sha256": "f124c3cb88011aeb6249dfa1d829418dab9bf2d07ddc1018456e21b37d985e41",
+  "physical_pages": 23,
+  "tested_statement": "Lemma10andAppendixA.4 localmargintransferonly",
+  "normalization": "Targets{-1,+1};Delta bounds0/1disagreement;queryrange[-1,1]",
+  "printed_window": "tau/(2*Delta)",
+  "candidate_window": "tau/(4*Delta)",
+  "author_confirmed_correction": false,
+  "main_theorem_refutation_claimed": false
+}

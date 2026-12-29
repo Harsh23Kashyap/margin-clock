@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta
       name="description"
-      content="An exact, finite-domain review of how a cached statistical-query answer can expire under target drift. A local diagnostic related to Evolution with Drifting Targets."
+      content="Explore an eight-point example of a cached answer becoming invalid as its target changes, with exact values from a saved finite study."
     />
     <title>Margin Clock — when a cached answer expires</title>
     <link rel="icon" href="data:," />
@@ -38,10 +38,9 @@
             answer?
           </p>
           <p class="lede">
-            An exact eight-point example tests the freshness window in Lemma 10
-            of <em>Evolution with Drifting Targets</em>. The printed window can
-            admit an answer that is no longer valid. A half-margin bound asks
-            for a refresh sooner.
+            In this eight-point example, the freshness window in Lemma 10 of
+            <em>Evolution with Drifting Targets</em> allows an answer that has
+            become invalid. The half-margin bound requests an earlier refresh.
           </p>
           <a class="text-link" href="#desk"
             >Inspect the constructed example
@@ -58,9 +57,9 @@
           <button id="reset">Reset to the witness ↺</button>
         </div>
         <p class="scope">
-          Constructed illustration, chosen from the proof before execution.
-          Possible oracle answers, not observed model responses. All controls
-          stay inside the registered finite suite.
+          This example was constructed from the proof before the study ran.
+          Oracle answers here are permitted values, not model responses. The
+          controls use the registered finite suite.
         </p>
         <div id="loading" role="status">Loading checked truth tables…</div>
         <div id="failure" hidden role="alert">
@@ -88,7 +87,10 @@
                 changes by 2/8.
               </p>
             </div>
-            <p class="small">Each ruler centers on its correlation. Scroll the ruler to inspect the full scale.</p>
+            <p class="small">
+              Each ruler centers on its correlation. Scroll the ruler to inspect
+              the full scale.
+            </p>
             <div id="rulers"></div>
             <div class="decisions" id="decisions"></div>
             <p id="explanation" class="explanation" aria-live="polite"></p>
@@ -120,7 +122,7 @@
           <div class="review">
             <div>
               <p class="eyebrow">YOUR REVIEW</p>
-              <h3>Keep a source-bound memo.</h3>
+              <h3>Save this selection and your notes.</h3>
               <p>
                 Export the selected truth table, allowed answers, window
                 decisions and a personal note. The saved note applies across
@@ -148,29 +150,26 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">02 / WHAT THE STUDY SHOWS</p>
-            <h2 id="study-title">
-              A narrower window.<br />A different coverage.
-            </h2>
+            <h2 id="study-title">An earlier refresh covers fewer settings.</h2>
           </div>
         </div>
         <p class="study-intro">
-          This is a local normalization diagnostic, not a refutation of the
-          paper’s main result. For ±1 targets, one disagreement changes a value
-          by two. The triangle bound is <strong>2 × age × Δ</strong>; reserving
-          half of τ gives <strong>age ≤ τ / (4Δ)</strong>.
+          This study checks the normalization in one local lemma; it does not
+          refute the paper’s main result. For ±1 targets, a changed label
+          differs by two. The triangle bound is <strong>2 × age × Δ</strong>;
+          reserving half of τ gives <strong>age ≤ τ / (4Δ)</strong>.
         </p>
         <div id="aggregate"></div>
         <p class="scope">
-          The 32 authored paths are not 32 independent validation datasets.
-          Exhaustive Boolean-query enumeration makes many counts equivalent
-          under sign changes and point permutations. A valid counterexample and
-          the normalization argument carry the local claim; the counts are an
-          audit ledger.
+          The 32 constructed paths are not independent validation datasets.
+          Enumerating every Boolean query repeats many counts under sign changes
+          and point permutations. The local claim rests on the counterexample
+          and normalization argument; the large totals record what was checked.
         </p>
         <details>
-          <summary>Read the exact argument and its limits</summary>
+          <summary>Why the factor of two matters</summary>
           <div class="detail">
-            <h3>The factor of two</h3>
+            <h3>From disagreement to correlation</h3>
             <p>
               For |φ| ≤ 1 and targets in {−1,+1}, |E[φ fᵢ] − E[φ fⱼ]| ≤ 2 |i−j|
               Δ. To keep half of the margin τ, require 2 |i−j| Δ ≤ τ/2. Thus age
@@ -183,20 +182,20 @@
               example violates the local negative implication.
             </p>
             <p>
-              The broader construction uses its own conservative global
-              parameters. No full downstream theorem audit was performed. No
-              claim is made that the main evolvability result or algorithms
-              fail, and no author-confirmed correction is claimed.
+              The paper’s broader construction uses its own conservative global
+              parameters. This study did not audit the downstream theorem or
+              establish that the main evolvability result or algorithms fail. No
+              author-confirmed correction is claimed.
             </p>
             <p>
-              A shorter window certifies fewer settings. Zero failures here is
-              not an equal-coverage accuracy improvement or a real-world safety
-              guarantee.
+              The shorter window certifies fewer settings. Its zero failures
+              therefore do not show an accuracy gain at equal coverage or
+              establish a real-world safety guarantee.
             </p>
           </div>
         </details>
         <details>
-          <summary>Inspect the protocol, reproduction and denominators</summary>
+          <summary>Study setup, repeat, and denominators</summary>
           <div class="detail">
             <p>
               32 authored paths × 256 Boolean queries × four endpoint pairs ×
@@ -221,10 +220,10 @@
               aria-label="Full and context study denominators"
             ></div>
             <p>
-              No sampled model judgments, live inference, biological experiment
-              or unrestricted-input certification. The alternate window is the
-              elementary normalization bound, not a new general learning
-              theorem.
+              The study uses exact finite inputs, with no model judgments or
+              biological experiment. It does not certify unrestricted inputs.
+              The alternate window follows from the normalization bound; it is
+              not a new general learning theorem.
             </p>
             <p>
               <a

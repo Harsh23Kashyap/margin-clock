@@ -136,7 +136,7 @@ function draw() {
     .join("");
   $("explanation").textContent = s.invalid.length
     ? `A possible old answer ${s.invalid.join(" or ")} is now invalid. ${s.age <= s.printed ? "The printed window admits this age." : "The printed window asks for a refresh."} ${s.age <= s.candidate ? "The half-margin bound admits this age." : "The half-margin bound asks for a refresh."} This is a worst-case allowed-answer comparison, not an observed response.`
-    : `Every allowed old answer is still allowed at the current target for this selection. An age window may still ask for a refresh: its sufficient bound does not adapt to this query’s particular path.`;
+    : `Every allowed old answer is still allowed at the current target for this selection. A window may still require a refresh because it uses a sufficient bound rather than this query’s exact path.`;
   $("truth").innerHTML =
     `<table><caption class="small">${s.c.id} · old round ${s.old} → current round ${s.current}</caption><thead><tr><th scope="col">Point</th>${s.c.f0.map((_, i) => `<th scope="col">${i}</th>`).join("")}</tr></thead><tbody><tr><th scope="row">Query φ</th>${s.c.f0.map((_, i) => `<td><button data-bit="${i}" aria-label="Query sign at point ${i}: ${(selection.mask >> i) & 1 ? "minus" : "plus"} one; toggle">${(selection.mask >> i) & 1 ? "−1" : "+1"}</button></td>`).join("")}</tr>${[
       ["Old label", s.old],
@@ -183,7 +183,7 @@ function aggregate() {
     ],
   ];
   $("aggregate").innerHTML =
-    `<div class="audit-chart"><h3>Which settings does each window admit?</h3><div class="coverage-scroll" role="region" tabindex="0" aria-label="Registered-suite coverage and invalid-transfer chart; scroll to inspect labels"><svg viewBox="0 0 920 205" role="img" aria-label="Printed window: 516,096 eligible reuse settings, 20,480 invalid transfers. Half-margin bound: 294,912 eligible settings, zero invalid transfers. Coverage differs.">${rows
+    `<div class="audit-chart"><h3>Settings admitted by each window</h3><div class="coverage-scroll" role="region" tabindex="0" aria-label="Registered-suite coverage and invalid-transfer chart; scroll to inspect labels"><svg viewBox="0 0 920 205" role="img" aria-label="Printed window: 516,096 eligible reuse settings, 20,480 invalid transfers. Half-margin bound: 294,912 eligible settings, zero invalid transfers. Coverage differs.">${rows
       .map(([name, total, bad], i) => {
         const y = 45 + i * 80,
           w = (total / full.oracle_settings) * 560,
@@ -443,7 +443,7 @@ $("export").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   $("note-status").textContent =
-    "Review download requested with the last saved project note.";
+    "Your browser should download a JSON file with the selected values and saved note.";
 };
 function preferences() {
   const dark = storage.get("margin-clock-theme") === "dark";

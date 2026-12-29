@@ -29,6 +29,25 @@ const frac = (s) =>
       String(n).replace(/^0/, "")
     ] || fmt(n);
 const allowed = (c, t, u) => (c >= t + u ? [1] : c <= t - u ? [0] : [0, 1]);
+const tabValues = new Map();
+const storage = {
+  get(key) {
+    try {
+      return localStorage.getItem(key) ?? tabValues.get(key) ?? null;
+    } catch {
+      return tabValues.get(key) ?? null;
+    }
+  },
+  set(key, value) {
+    tabValues.set(key, value);
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
 function selected() {
   const c = data.cases[selection.case],
     [old, current] = pairs[selection.pair],
@@ -58,10 +77,23 @@ function ruler(label, c, tolerance, color, answers) {
     ticks += `<line x1="${x(v)}" x2="${x(v)}" y1="29" y2="38" stroke="var(--line)"/>${v % 0.5 === 0 ? `<text x="${x(v)}" y="64" text-anchor="middle" fill="var(--muted)" font-size="17">${fmt(v)}</text>` : ""}`;
   const lo = Math.max(-1, theta - tolerance),
     hi = Math.min(1, theta + tolerance);
-  return `<div class="ruler"><div class="ruler-label"><span>${label} · allowed answers {${answers.join(", ")}}</span><strong>${fmt(c)}</strong></div><svg viewBox="0 0 920 78" role="img" aria-label="${label}: correlation ${fmt(c)}, threshold ${fmt(theta)}, tolerance ${fixed(tolerance)}, allowed answers ${answers.join(" or ")}"><rect x="${x(lo)}" y="16" width="${Math.max(0, x(hi) - x(lo))}" height="25" fill="var(--soft)"/><line x1="65" x2="855" y1="29" y2="29" stroke="var(--line)"/>${ticks}<line x1="${x(theta)}" x2="${x(theta)}" y1="9" y2="48" stroke="var(--ink)" stroke-dasharray="4 3"/><circle cx="${x(c)}" cy="29" r="9" fill="${color}" stroke="var(--panel)" stroke-width="2"/><text x="${x(theta)}" y="76" text-anchor="middle" fill="var(--muted)" font-size="16">θ</text></svg></div>`;
+  return `<div class="ruler"><div class="ruler-label"><span>${label} · allowed answers {${answers.join(", ")}}</span><strong>${fmt(c)}</strong></div><div class="ruler-scroll" role="region" tabindex="0" aria-label="${label} correlation ruler; scroll to inspect ticks"><svg viewBox="0 0 920 78" role="img" aria-label="${label}: correlation ${fmt(c)}, threshold ${fmt(theta)}, tolerance ${fixed(tolerance)}, allowed answers ${answers.join(" or ")}"><rect x="${x(lo)}" y="16" width="${Math.max(0, x(hi) - x(lo))}" height="25" fill="var(--soft)"/><line x1="65" x2="855" y1="29" y2="29" stroke="var(--line)"/>${ticks}<line x1="${x(theta)}" x2="${x(theta)}" y1="9" y2="48" stroke="var(--ink)" stroke-dasharray="4 3"/><circle cx="${x(c)}" cy="29" r="9" fill="${color}" stroke="var(--panel)" stroke-width="2"/><text x="${x(theta)}" y="76" text-anchor="middle" fill="var(--muted)" font-size="16">θ</text></svg></div></div>`;
+}
+function centerRulers() {
+  if (!data || $("loaded").hidden) return;
+  const values = selected();
+  document.querySelectorAll(".ruler-scroll").forEach((region, i) => {
+    const correlation = i === 0 ? values.oldC : values.currentC;
+    const imageWidth = region
+      .querySelector("svg")
+      .getBoundingClientRect().width;
+    const point = ((65 + ((correlation + 1) / 2) * 790) * imageWidth) / 920;
+    region.scrollLeft = point - region.clientWidth / 2;
+  });
 }
 function draw() {
   if (!data) return;
+  const focusedBit = document.activeElement?.dataset?.bit;
   const s = selected();
   $("case").value = selection.case;
   $("theta").value = selection.theta;
@@ -127,6 +159,12 @@ function draw() {
         draw();
       }),
   );
+  centerRulers();
+  if (focusedBit !== undefined) {
+    document
+      .querySelector(`[data-bit="${focusedBit}"]`)
+      ?.focus({ preventScroll: true });
+  }
 }
 function aggregate() {
   const sum = data.summary,
@@ -145,7 +183,7 @@ function aggregate() {
     ],
   ];
   $("aggregate").innerHTML =
-    `<div class="audit-chart"><h3>Which settings does each window admit?</h3><svg viewBox="0 0 920 205" role="img" aria-label="Printed window: 516,096 eligible reuse settings, 20,480 invalid transfers. Half-margin bound: 294,912 eligible settings, zero invalid transfers. Coverage differs.">${rows
+    `<div class="audit-chart"><h3>Which settings does each window admit?</h3><div class="coverage-scroll" role="region" tabindex="0" aria-label="Registered-suite coverage and invalid-transfer chart; scroll to inspect labels"><svg viewBox="0 0 920 205" role="img" aria-label="Printed window: 516,096 eligible reuse settings, 20,480 invalid transfers. Half-margin bound: 294,912 eligible settings, zero invalid transfers. Coverage differs.">${rows
       .map(([name, total, bad], i) => {
         const y = 45 + i * 80,
           w = (total / full.oracle_settings) * 560,
@@ -154,7 +192,7 @@ function aggregate() {
       })
       .join(
         "",
-      )}</svg><p>Common full universe: ${full.oracle_settings.toLocaleString()} query/threshold/tolerance/endpoint settings. Colored bars show eligible settings; the rust segment marks invalid transfers. The shorter condition trades coverage for its half-margin guarantee.</p></div>`;
+      )}</svg></div><p>Common full universe: ${full.oracle_settings.toLocaleString()} query/threshold/tolerance/endpoint settings. Colored bars show eligible settings; the rust segment marks invalid transfers. The shorter condition trades coverage for its half-margin guarantee.</p></div>`;
   $("denominators").innerHTML =
     `<table><caption>Independent first and fresh collections agree exactly.</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Printed</th><th scope="col">Half-margin</th></tr></thead><tbody>${[
       [
@@ -198,14 +236,18 @@ function stop(message = "Static view") {
   if (timer) clearInterval(timer);
   timer = null;
   $("stop").disabled = true;
-  $("play").disabled = false;
+  $("play").disabled = !data;
+  $("play").hidden = matchMedia("(prefers-reduced-motion: reduce)").matches;
   $("replay-state").textContent = message;
 }
 function next() {
+  if (!data) return;
   selection.pair = (selection.pair + 1) % pairs.length;
   draw();
 }
 async function load() {
+  stop("Loading checked evidence");
+  availability(false);
   data = null;
   $("loaded").hidden = true;
   $("failure").hidden = true;
@@ -261,7 +303,15 @@ async function load() {
     aggregate();
     draw();
     $("loaded").hidden = false;
+    centerRulers();
+    availability(true);
+    stop();
   } catch (e) {
+    data = null;
+    availability(false);
+    stop("Evidence unavailable");
+    $("aggregate").replaceChildren();
+    $("denominators").replaceChildren();
     $("failure").hidden = false;
   } finally {
     $("loading").hidden = true;
@@ -289,6 +339,7 @@ $("next").onclick = () => {
 };
 $("play").onclick = () => {
   stop();
+  if (!data) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     $("replay-state").textContent = "Reduced motion: use Next round.";
     return;
@@ -315,31 +366,35 @@ new IntersectionObserver(
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener(
   "change",
   (e) => {
-    if (e.matches) stop("Reduced motion: use Next round.");
+    stop(e.matches ? "Reduced motion: use Next round." : "Static view");
   },
 );
 try {
-  savedNote = localStorage.getItem("margin-clock-note") || "";
+  savedNote = storage.get("margin-clock-note") || "";
 } catch {}
 function preview() {
   $("note-preview").textContent = savedNote || "No saved note.";
 }
 preview();
 $("edit").onclick = () => {
+  stop();
   $("note").value = savedNote;
   $("note-editor").hidden = false;
   $("edit").hidden = true;
   $("note").focus();
 };
 $("cancel").onclick = () => {
+  stop();
   $("note-editor").hidden = true;
   $("edit").hidden = false;
   $("edit").focus();
 };
 $("save").onclick = () => {
+  stop();
   savedNote = $("note").value;
   try {
-    localStorage.setItem("margin-clock-note", savedNote);
+    if (!storage.set("margin-clock-note", savedNote))
+      throw Error("Storage unavailable");
     $("note-status").textContent = "Note saved in this browser.";
   } catch {
     $("note-status").textContent =
@@ -349,6 +404,7 @@ $("save").onclick = () => {
   $("cancel").click();
 };
 $("export").onclick = () => {
+  stop();
   if (!data) return;
   const s = selected(),
     receipt = {
@@ -386,13 +442,41 @@ $("export").onclick = () => {
   a.download = `margin-clock-${s.c.id}-q${selection.mask}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-  $("note-status").textContent = "Review exported; check your downloads.";
+  $("note-status").textContent =
+    "Review download requested with the last saved project note.";
 };
-$("appearance").onclick = () => {
-  const dark = document.body.classList.toggle("dark");
+function preferences() {
+  const dark = storage.get("margin-clock-theme") === "dark";
+  const large = storage.get("margin-clock-font") === "large";
+  document.body.classList.toggle("dark", dark);
+  document.body.classList.toggle("larger", large);
   $("appearance").setAttribute(
     "aria-label",
     `Switch to ${dark ? "light" : "dark"} appearance`,
   );
+  $("appearance").setAttribute("aria-pressed", String(dark));
+  $("font").textContent = large ? "Standard text" : "Larger text";
+  $("font").setAttribute("aria-pressed", String(large));
+}
+$("appearance").onclick = () => {
+  storage.set(
+    "margin-clock-theme",
+    document.body.classList.contains("dark") ? "light" : "dark",
+  );
+  preferences();
 };
+$("font").onclick = () => {
+  storage.set(
+    "margin-clock-font",
+    document.body.classList.contains("larger") ? "standard" : "large",
+  );
+  preferences();
+};
+function availability(ready) {
+  for (const control of document.querySelectorAll(
+    "#loaded button,#loaded select,#loaded textarea,#reset",
+  ))
+    control.disabled = !ready;
+}
+preferences();
 load();

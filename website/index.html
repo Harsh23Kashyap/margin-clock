@@ -9,6 +9,7 @@
       content="An exact, finite-domain review of how a cached statistical-query answer can expire under target drift. A local diagnostic related to Evolution with Drifting Targets."
     />
     <title>Margin Clock — when a cached answer expires</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
@@ -23,8 +24,8 @@
         ><a href="https://github.com/Harsh23Kashyap/margin-clock"
           >Code & evidence ↗</a
         ><button id="appearance" aria-label="Switch to dark appearance">
-          ◐
-        </button>
+          ◐</button
+        ><button id="font" aria-pressed="false">Larger text</button>
       </nav>
     </header>
     <main>
@@ -87,6 +88,7 @@
                 changes by 2/8.
               </p>
             </div>
+            <p class="small">Each ruler centers on its correlation. Scroll the ruler to inspect the full scale.</p>
             <div id="rulers"></div>
             <div class="decisions" id="decisions"></div>
             <p id="explanation" class="explanation" aria-live="polite"></p>
@@ -107,7 +109,12 @@
                 ><span id="replay-state" role="status">Static view</span>
               </div>
             </div>
-            <div id="truth"></div>
+            <div
+              id="truth"
+              role="region"
+              tabindex="0"
+              aria-label="Eight-point source truth table and query sign controls"
+            ></div>
             <p id="query-label" class="small"></p>
           </div>
           <div class="review">
@@ -116,13 +123,14 @@
               <h3>Keep a source-bound memo.</h3>
               <p>
                 Export the selected truth table, allowed answers, window
-                decisions and a personal note. Notes stay in this browser.
+                decisions and a personal note. The saved note applies across
+                this project; unsaved edits are excluded from exports.
               </p>
             </div>
             <div>
               <button id="edit">Write a note</button>
               <div id="note-editor" hidden>
-                <label for="note">Personal review note</label
+                <label for="note">Project review note</label
                 ><textarea id="note" rows="4" maxlength="4000"></textarea>
                 <div class="actions">
                   <button id="save">Save note</button
@@ -206,7 +214,12 @@
               byte-identical scientific JSON. All 24,576 projected correlations
               are independently joined to the source truth tables.
             </p>
-            <div id="denominators"></div>
+            <div
+              id="denominators"
+              role="region"
+              tabindex="0"
+              aria-label="Full and context study denominators"
+            ></div>
             <p>
               No sampled model judgments, live inference, biological experiment
               or unrestricted-input certification. The alternate window is the

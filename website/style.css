@@ -706,3 +706,116 @@ footer {
     transition: none !important;
   }
 }
+
+.ruler-scroll,
+.coverage-scroll,
+#truth,
+#denominators {
+  overflow: auto;
+}
+.ruler-scroll svg {
+  min-width: 760px;
+}
+.coverage-scroll svg {
+  min-width: 810px;
+}
+.ruler-label {
+  gap: 16px;
+  align-items: start;
+}
+#truth table {
+  min-width: 560px;
+}
+#truth td button {
+  width: 44px;
+  min-height: 44px;
+}
+.eyebrow,
+.scope,
+.small,
+.controls label,
+legend,
+.ruler-head p,
+.ruler-label,
+.decision-title,
+.flag,
+.motion span,
+thead th,
+footer,
+.audit-chart p,
+.decision p,
+.detail table,
+th:first-child,
+td:first-child {
+  font-size: 14px;
+}
+.larger {
+  font-size: 21.6px;
+}
+.larger button,
+.larger select,
+.larger .eyebrow,
+.larger .scope,
+.larger .small,
+.larger .controls label,
+.larger legend,
+.larger .ruler-head p,
+.larger .ruler-label,
+.larger .decision-title,
+.larger .flag,
+.larger .motion span,
+.larger table,
+.larger th,
+.larger td,
+.larger footer,
+.larger .audit-chart p,
+.larger .decision p,
+.larger .detail,
+.larger .review p,
+.larger .table-heading p,
+.larger .lede {
+  font-size: 1.05rem;
+}
+.larger .ruler-scroll svg {
+  min-width: 912px;
+}
+.larger .coverage-scroll svg {
+  min-width: 972px;
+}
+@media (max-width: 1000px) {
+  header {
+    flex-direction: column;
+    align-items: start;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+@media (max-width: 650px) {
+  .review,
+  .decisions {
+    grid-template-columns: 1fr;
+  }
+}
+button {
+  min-width: 44px;
+}
+
+.decision {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 8px;
+}
+.decision .flag,
+.decision p {
+  margin: 0;
+}
+.larger textarea,
+.larger .explanation {
+  font-size: 1.2rem;
+}

@@ -819,3 +819,15 @@ button {
 .larger .explanation {
   font-size: 1.2rem;
 }
+
+@media (max-width: 480px) {
+  .aggregate, .audit-chart { min-width: 0; }
+  .audit-chart p { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 480px) {
+  .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls label:has(> select) { min-width: 0; overflow: clip; }
+  .controls select { min-width: 0; min-height: max(44px, 1.65em); }
+  .controls select:focus-visible { outline-offset: -3px; }
+}

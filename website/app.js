@@ -140,7 +140,7 @@ function draw() {
     ? `A possible old answer ${s.invalid.join(" or ")} is now invalid. ${s.age <= s.printed ? "The printed window admits this age." : "The printed window asks for a refresh."} ${s.age <= s.candidate ? "The half-margin bound admits this age." : "The half-margin bound asks for a refresh."} This is a worst-case allowed-answer comparison, not an observed response.`
     : `Every allowed old answer is still allowed at the current target for this selection. A window may still require a refresh because it uses a sufficient bound rather than this query’s exact path.`;
   $("truth").innerHTML =
-    `<table><caption class="small">${s.c.id} · old round ${s.old} → current round ${s.current}</caption><thead><tr><th scope="col">Point</th>${s.c.f0.map((_, i) => `<th scope="col">${i}</th>`).join("")}</tr></thead><tbody><tr><th scope="row">Query φ</th>${s.c.f0.map((_, i) => `<td><button data-bit="${i}" aria-label="Query sign at point ${i}: ${(selection.mask >> i) & 1 ? "minus" : "plus"} one; toggle">${(selection.mask >> i) & 1 ? "−1" : "+1"}</button></td>`).join("")}</tr>${[
+    `<table><caption class="small">${s.c.id} · old round ${s.old} → current round ${s.current}</caption><thead><tr><th scope="col">Point</th>${s.c.f0.map((_, i) => `<th scope="col">${i}</th>`).join("")}</tr></thead><tbody><tr><th scope="row">Query φ</th>${s.c.f0.map((_, i) => `<td><button data-bit="${i}" aria-label="${(selection.mask >> i) & 1 ? "−1" : "+1"} · query sign at point ${i}; toggle">${(selection.mask >> i) & 1 ? "−1" : "+1"}</button></td>`).join("")}</tr>${[
       ["Old label", s.old],
       ["Current label", s.current],
     ]
@@ -452,10 +452,6 @@ function preferences() {
   const large = storage.get("margin-clock-font") === "large";
   document.body.classList.toggle("dark", dark);
   document.body.classList.toggle("larger", large);
-  $("appearance").setAttribute(
-    "aria-label",
-    `Switch to ${dark ? "light" : "dark"} appearance`,
-  );
   $("appearance").setAttribute("aria-pressed", String(dark));
   $("font").textContent = large ? "Standard text" : "Larger text";
   $("font").setAttribute("aria-pressed", String(large));
